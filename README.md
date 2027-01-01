@@ -5,7 +5,7 @@
 _Navi Parens_ is a Visual Studio Code extension that provides structured code navigation similar to what's available in Emacs.
 It also provides additional key bindings for moving the cursor without "fingers leaving the home row".
 
-The future plan for _Navi Parens_ is to build out _Markmacs Mode_ to emulate TeXmacs-like WYSIWYG editing capabilities within preview panes.
+The goal for version 2.0 is the _Markmacs Editor_: a structured WYSIWYG editor for Markdown with LaTeX math, with the user experience of [TeXmacs](https://www.texmacs.org), inside VS Code. It is under development; see [the plan](#the-big-goal-for-v20-the-markmacs-editor) below and the [design document](docs/markmacs-design.md).
 
 ## Keywords
 
@@ -120,28 +120,74 @@ Navigation with `Raw` bracket mode.
 
 ![Raw bracket scope mode](animations/rawbrackets.gif)
 
-## Future plan -- the big goal for v2.0: MarkMacs Mode
+## The big goal for v2.0: the Markmacs Editor
 
-_Markmacs Mode_ will emulate TeXmacs-like WYSIWYG editing capabilities within preview panes. The LaTeX and Mermaid code will be postprocessed before being rendered, to add a cursor marker and a scope marker. Moreover, Markmacs Mode will add commands such as "cycle-through" which replaces a token to the left of the cursor with its alternatives.
+> **Status:** the first step of the roadmap is implemented, and is not part of a release yet; see [how to use it](#using-the-markmacs-editor). It is separate from _Markmacs Mode_ (`ctrl+alt+n`), which is LaTeX-aware cursor navigation in the regular text editor.
 
-### Planned features
+The _Markmacs Editor_ aims to be a clone of TeXmacs at the level of user experience: you edit the typeset document directly, and the structure of the formulas is what you navigate and manipulate. The documents remain ordinary Markdown files with LaTeX math.
 
-- Postprocesses the previewed code:
-  - moves/adds LaTeX commands or Mermaid style to highlight the cursor position and the nearest scope encompassing the cursor, e.g. with a color split indicating the cursor position;
-  - renders the text of partially entered or edited commands (when the cursor is on/at the command text) by escaping the `\`.
-  - The actual cursor and edit actions happen in the markdown / latex pane, but user's focus can be fully in the preview pane.
-- Adds snippets, keybindings for the snippets commands.
-- Adds a command to cycle through alternatives of what's to the left of the cursor.
-    - E.g. $S$ -> $\Sigma$ -> $\sum$ -> $S$; $P$ -> $\Pi$ -> $\prod$ -> $P$; $f$ -> $\phi$ -> $\varphi$ -> $f$...
-- Adds context-sensitive commands to extend the object at cursor to the right, bottom, left and up. For Markdown tables and LaTeX matrices, adds columns or rows; for Mermaid diagrams, adds siblings or children or parents.
+An earlier version of this plan was to highlight the cursor position inside of a preview pane, while the editing would happen in the source pane. The new plan is more ambitious: the typeset view is itself the editor. You click in it, type in it, and it has its own cursor.
 
-Note: there's [a PanDoc filter](https://github.com/raghur/mermaid-filter) for [Mermaid](http://mermaid.js.org/#/).
+### Using the Markmacs Editor
+
+Open a Markdown file and press `shift+ctrl+alt+n`, or the button in the title of the editor. The same switches back to the source, keeping the position.
+
+Typing in a formula:
+
+| Keys | Result |
+|---|---|
+| `$` | Starts a formula, or leaves the current one. `$$` starts a display formula. |
+| `^`, `_` | Superscript, subscript. Leave them with `→`, or `ctrl+alt+k`. |
+| `\`_name_ | Enters a command. `Tab` and the arrows select a completion; `Enter`, `Space` or a symbol finish. `Esc` cancels. |
+| `Tab`, `shift+Tab` | Cycles through the variants of the symbol or the structure to the left of the cursor. If it has none, goes to the next empty argument. |
+| `alt+f`, `alt+s` | Fraction, square root; of the selection, if any. |
+| `ctrl+alt+f` | Display formula. |
+| `->` `=>` `<=` `<=>` `>=` `/=` `:=` `...` | $\to$ $\Rightarrow$ $\leq$ $\Leftrightarrow$ $\geq$ $\neq$ $\coloneqq$ $\ldots$ |
+| `Space` | A thin space. `Tab` makes it wider. |
+| `&` | In a matrix: the next cell. Otherwise $\wedge$. |
+| `Backspace` | After a structure: goes inside. At the beginning of an argument: removes the structure, if it is empty or has only one argument. |
+
+Moving around: the arrow keys, and the same key bindings as for code. With `shift`, they extend the selection.
+
+| Keys | In a formula | In the text |
+|---|---|---|
+| `alt+j`, `alt+l` | Previous, next position | Character |
+| `alt+i`, `alt+k` | Up, down: between the numerator and the denominator, rows, scripts, lines | Line |
+| `alt+h`, `alt+;` | Previous, next symbol in the same argument | Word |
+| `alt+a`, `alt+e` | Beginning, end of the argument | Beginning, end of the line |
+| `ctrl+alt+j`, `ctrl+alt+l` | Past the previous, next structure | Past the previous, next formula |
+| `ctrl+alt+i`, `ctrl+alt+k` | Outside of the structure: before, after | Beginning, end of the paragraph |
+
+### Principles
+
+* **The file is the source of truth.** The Markmacs Editor is a view of a regular VS Code text document. Saving, undo, version control, and a side-by-side source editor work as usual.
+* **Your source is not reformatted.** Every action is a small text edit at the place where you are editing. There is no export step that normalizes the rest of the file.
+* **Formulas are always well-formed.** Structures are inserted whole, with placeholders to fill in, so the math keeps being typeset as you type.
+* **The source is always within reach.** Whatever cannot be edited visually can be edited as source, in place.
+* **Navi Parens navigation carries over.** The `J, K, L, I` key bindings have the same meaning for the typeset structures as they have for the scopes in code.
+
+### Roadmap
+
+1. **Math.** A cursor inside typeset formulas, boxes around the structures that enclose the cursor, typing, fractions / scripts / roots, cycling through variants of a symbol with `Tab`, entering commands with `\`. The text around the formulas is rendered, and turns into source when the cursor enters it.
+2. **Structure.** Growing matrices and tables in all directions, structured selection, copy and paste of structures.
+3. **Prose.** Editing headings, lists and emphasis in place, without seeing the Markdown markup.
+4. **More formats.** Structured editing of [Mermaid](https://mermaid.js.org) diagrams: adding siblings, children and parents. LaTeX documents.
+
+### What is out of scope
+
+* Page layout with the typographic quality of TeX.
+* Arbitrary LaTeX packages. Formulas are rendered by [KaTeX](https://katex.org); what it does not support is shown as source.
+* TeXmacs features beyond editing documents: sessions with computer algebra systems, the drawing tool, the `.tm` format.
+
+### What it takes from TeXmacs
+
+* `Tab` cycles through the variants of what is to the left of the cursor. E.g. $S$ -> $\Sigma$ -> $\sum$ -> $S$; $P$ -> $\Pi$ -> $\prod$ -> $P$; $f$ -> $\phi$ -> $\varphi$ -> $f$...
+* `\` starts entering a command, displayed in place and completed as you type.
+* Sequences of keys that look like a symbol enter the symbol, e.g. `-` `>` for $\to$ and `<` `=` for $\le$.
+* Boxes around the structures that enclose the cursor, so that you always know where you are in a formula.
+* Empty arguments are displayed as placeholders.
 
 You can [sponsor the development of Navi Parens](https://github.com/sponsors/lukstafi).
-
-### Requirements
-
-- [Mermaid VS Code extension](https://github.com/mjbvz/vscode-markdown-mermaid) to make full use of the graph editing functionality.
 
 ## Extension Settings
 
@@ -201,7 +247,7 @@ Some _Navi Parens_ commands will misbehave if they are executed before a documen
 
 Whitespace-only lines are ignored in computing indentation scopes, which might lead to undesired behavior when you navigate out of a newly-opened line.
 
-TODO: commandline to run tests.
+To run the tests from the command line: `npm test`.
 
 ## Release Notes
 

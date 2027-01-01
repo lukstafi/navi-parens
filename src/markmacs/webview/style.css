@@ -1,0 +1,104 @@
+body {
+	padding: 24px 32px 60vh;
+	color: var(--vscode-editor-foreground);
+	background: var(--vscode-editor-background);
+	font-family: "STIX Two Text", "Latin Modern Roman", "Times New Roman", serif;
+	font-size: 17px;
+	line-height: 1.5;
+	cursor: text;
+}
+
+#document {
+	position: relative;
+	max-width: 44em;
+	margin: 0 auto;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.katex { font-size: 1.15em; }
+.katex-display { margin: 0.6em 0; }
+
+/* The margins are the same for the rendered and the active blocks, so that the text does not jump. */
+.block > :first-child { margin-top: 0; }
+.block > :last-child { margin-bottom: 0; }
+.block { margin: 12px 0; }
+.block.blank.rendered { margin: 0; }
+.block.active { white-space: pre-wrap; overflow-wrap: break-word; }
+.block.active .katex { white-space: normal; }
+
+h1, .level1 { font-size: 1.8em; font-weight: bold; line-height: 1.25; }
+h2, .level2 { font-size: 1.45em; font-weight: bold; line-height: 1.25; }
+h3, .level3 { font-size: 1.2em; font-weight: bold; }
+h4, h5, h6, .level4, .level5, .level6 { font-size: 1em; font-weight: bold; }
+
+code, pre, .block.active.code, .block.active.source, .block.active.table {
+	font-family: var(--vscode-editor-font-family);
+	font-size: 0.85em;
+}
+pre code { font-size: 1em; }
+pre, .block.active.code { padding: 8px 12px; background: var(--vscode-textCodeBlock-background); overflow-x: auto; }
+blockquote { margin: 0; padding: 0 0 0 1em; background: none; border-left: 3px solid var(--vscode-textBlockQuote-border, gray); }
+table { border-collapse: collapse; }
+th, td { padding: 4px 10px; border: 1px solid var(--vscode-editorWidget-border, gray); }
+img { max-width: 100%; }
+a { color: var(--vscode-textLink-foreground); }
+
+.formula.display { display: block; text-align: center; }
+.formula.raw {
+	padding: 0 3px;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 0.85em;
+	background: var(--vscode-inputValidation-warningBackground, rgba(200, 150, 0, 0.2));
+}
+.formula.raw.display { text-align: left; white-space: pre-wrap; }
+
+/* Empty arguments. */
+[data-mme] { outline: 1px dashed var(--vscode-descriptionForeground, gray); outline-offset: -1px; }
+/* A command being entered. */
+[data-mmp] { color: var(--vscode-textLink-foreground); }
+[data-mmp] * { font-family: KaTeX_Typewriter; font-style: normal; font-weight: normal; }
+
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.overlay > div { position: absolute; box-sizing: border-box; }
+.focus { border: 1px solid rgba(0, 170, 190, 0.3); border-radius: 2px; }
+.focus.formula-focus { border-color: transparent; background: rgba(0, 170, 190, 0.06); }
+.focus.innermost { border-color: rgba(0, 170, 190, 0.95); }
+.selection, .block.selected { background: var(--vscode-editor-selectionBackground); }
+.selection { opacity: 0.5; }
+.block.selected pre { background: none; }
+.caret { background: var(--vscode-editorCursor-foreground); opacity: 0.35; }
+.focused .caret { opacity: 1; animation: blink 1.1s steps(1) 0.6s infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+#input {
+	position: absolute;
+	width: 1px;
+	height: 1.3em;
+	padding: 0;
+	border: 0;
+	outline: none;
+	resize: none;
+	overflow: hidden;
+	opacity: 0;
+	font: inherit;
+}
+#input.composing { width: 6em; opacity: 1; color: inherit; background: var(--vscode-editor-background); }
+
+#completions {
+	position: absolute;
+	z-index: 1;
+	min-width: 200px;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 13px;
+	color: var(--vscode-editorSuggestWidget-foreground);
+	background: var(--vscode-editorSuggestWidget-background);
+	border: 1px solid var(--vscode-editorSuggestWidget-border);
+	cursor: pointer;
+}
+#completions .item { display: flex; justify-content: space-between; gap: 1em; padding: 1px 8px; }
+#completions .chosen {
+	color: var(--vscode-editorSuggestWidget-selectedForeground);
+	background: var(--vscode-editorSuggestWidget-selectedBackground);
+}
+#completions .unknown { color: var(--vscode-errorForeground); }
