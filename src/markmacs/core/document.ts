@@ -56,6 +56,28 @@ function isEscaped(text: string, at: number): boolean {
 	return backslashes % 2 === 1;
 }
 
+/** The ends of the blocks of indented code, by their starts. What is indented code depends on the lists and quotations
+ * around it, so this is left to `markdown-it`. Only the blocks are parsed, which is fast. */
+function findIndentedCode(text: string, from: number): Map<number, number> {
+	const result = new Map<number, number>();
+	const tokens: ReturnType<typeof markdown.parse> = [];
+	markdown.block.parse(text.substring(from), markdown, {}, tokens);
+	let line = 0;
+	let start = from;
+	for (const { type, map } of tokens) {
+		if (type !== 'code_block' || !map) { continue; }
+		for (; line < map[0]; ++line) { start = lineEnd(text, start) + 1; }
+		const codeStart = start;
+		let end = start;
+		for (; line < map[1]; ++line) {
+			end = lineEnd(text, start);
+			start = end + 1;
+		}
+		result.set(codeStart, end);
+	}
+	return result;
+}
+
 /** Finds the formulas. The `hint` is the formula with the cursor: while being edited, it does not need to follow
  * the rules for what is a formula. */
 export function scan(text: string, hint?: FormulaSpan | null): { formulas: FormulaSpan[], code: Span[] } {
@@ -64,14 +86,13 @@ export function scan(text: string, hint?: FormulaSpan | null): { formulas: Formu
 	const hintValid = hint && hint.end - hint.start >= hint.open.length + hint.close.length &&
 		text.startsWith(hint.open, hint.start) && text.substring(hint.end - hint.close.length, hint.end) === hint.close;
 	let at = 0;
-	let previousBlank = true;
-	let inList = false;
 
 	const frontMatter = /^---[ \t]*\n(?:[^\n]*\n)*?---[ \t]*(?:\n|$)/.exec(text);
 	if (frontMatter) {
 		code.push({ start: 0, end: frontMatter[0].length });
 		at = frontMatter[0].length;
 	}
+	const indentedCode = findIndentedCode(text, at);
 
 	while (at < text.length) {
 		const atLineStart = at === 0 || text[at - 1] === '\n';
@@ -96,21 +117,14 @@ export function scan(text: string, hint?: FormulaSpan | null): { formulas: Formu
 					code.push({ start: at, end: fenceEnd });
 				}
 				at = fenceEnd;
-				previousBlank = false;
 				continue;
 			}
-			if (/^\s*$/.test(line)) {
-				previousBlank = true;
-				at = end + 1;
+			const codeEnd = indentedCode.get(at);
+			if (codeEnd !== undefined) {
+				code.push({ start: at, end: codeEnd });
+				at = codeEnd;
 				continue;
 			}
-			if (/^ {0,3}([-*+]|\d{1,9}[.)])\s/.test(line)) { inList = true; } else if (/^\S/.test(line)) { inList = false; }
-			if (previousBlank && !inList && /^( {4}|\t)/.test(line)) {
-				code.push({ start: at, end });
-				at = end + 1;
-				continue;
-			}
-			previousBlank = false;
 		}
 		if (hintValid && hint && at === hint.start) {
 			formulas.push(hint);

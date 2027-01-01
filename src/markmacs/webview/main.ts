@@ -1,5 +1,6 @@
 /** The webview of the Markmacs Editor. */
 import { Command, MarkmacsEditor } from '../core/editor';
+import { entersWithAltGr } from '../core/keyboard';
 import { isRenderable } from '../core/renderable';
 import { ToExtension, ToWebview } from '../messages';
 import { resetMeasurements } from './measure';
@@ -115,6 +116,11 @@ const boundWithAlt = new Set(['KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyA', 'KeyE', 'K
 
 input.addEventListener('keydown', event => {
 	if (event.isComposing) { return; }
+	if (entersWithAltGr(event, isMac)) {
+		// VS Code listens on the window of the webview, and would run the key binding.
+		event.stopPropagation();
+		return;
+	}
 	const { key, altKey, ctrlKey, metaKey, shiftKey } = event;
 	let command: Command | undefined;
 	if (!altKey && !ctrlKey && !metaKey) {

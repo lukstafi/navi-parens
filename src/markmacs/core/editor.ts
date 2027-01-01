@@ -564,8 +564,7 @@ export class MarkmacsEditor {
 			case 'backspace': this.erase(-1); break;
 			case 'delete': this.erase(1); break;
 			case 'deleteWord':
-				if (!this.selection) { this.moveByWord(1, true); }
-				this.deleteSelection();
+				this.deleteWord();
 				break;
 			case 'enter': this.enter(); break;
 			case 'lineBreak': if (this.formula) { this.enter(); } else { this.insert('\n'); } break;
@@ -763,6 +762,20 @@ export class MarkmacsEditor {
 				this.replaceInRow(row, node.start, node.end, '');
 			}
 		}
+	}
+
+	private deleteWord() {
+		const { stop } = this;
+		if (!this.selection) {
+			const inRow = stop ? stopsInRow(this.formula?.stops || [], stop.row) : [];
+			if (stop && stop === inRow[inRow.length - 1]) {
+				// A selection reaching outside of the row would include all of the structure, also what is before the cursor.
+				this.erase(1);
+				return;
+			}
+			this.moveByWord(1, true);
+		}
+		this.deleteSelection();
 	}
 
 	/** Erases from the edge of the row: the structure with the row, if it is empty or can be replaced by its contents. */

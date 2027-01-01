@@ -3,6 +3,7 @@ import * as assert from 'assert';
 import { computeStops, findStop } from '../../markmacs/core/cursor';
 import { parseDocument, renderBlock, scan } from '../../markmacs/core/document';
 import { Command, Edit, MarkmacsEditor } from '../../markmacs/core/editor';
+import { entersWithAltGr } from '../../markmacs/core/keyboard';
 import { parseMath } from '../../markmacs/core/mathParser';
 import { isRenderable, typeset } from '../../markmacs/core/renderable';
 import { completions, commandArguments, environments, nextSymbol } from '../../markmacs/core/symbols';
@@ -134,13 +135,25 @@ suite('Markmacs core', () => {
 		});
 	});
 
+	test('characters entered with AltGr', () => {
+		const event = (key: string, altGr: boolean) => ({ key, getModifierState: (name: string) => altGr && name === 'AltGraph' });
+		assert.ok(entersWithAltGr(event('ł', true), false));
+		assert.ok(entersWithAltGr(event('Dead', true), false));
+		assert.ok(!entersWithAltGr(event('l', false), false));
+		assert.ok(!entersWithAltGr(event('ArrowLeft', true), false));
+		assert.ok(!entersWithAltGr(event('ł', true), true));
+	});
+
 	suite('Finding formulas', () => {
 		const find = (text: string) => scan(text).formulas.map(({ start, end }) => text.substring(start, end));
 		const cases: [string, string[]][] = [
 			['a $x$ b $y$', ['$x$', '$y$']], ['$$x$$', ['$$x$$']], ['$$\nx\n$$', ['$$\nx\n$$']], ['it is $5 and $6', []],
 			['`$x$` $y$', ['$y$']], ['``$`x$`` $y$', ['$y$']], ['```\n$x$\n```\n$y$', ['$y$']], ['\\$x $y$', ['$y$']],
 			['a $x\n\ny$', []], ['$x$5', []], ['$ x$', []], ['```math\nx^2\n```\n', ['```math\nx^2\n```']], ['~~~\n$x$', []],
-			['    $x$', []], ['- a\n\n    $x$', ['$x$']], ['$a\\$b$', ['$a\\$b$']], ['$$a$$ and $b$', ['$$a$$', '$b$']],
+			['    $x$', []], ['- a\n\n    $x$', ['$x$']], ['- a\n\n      $x$\n\n  $y$', ['$y$']], ['1. a\n\n       $x$', []],
+			['- a\n  - b\n\n      $x$', ['$x$']], ['- a\n  - b\n\n        $x$', []], ['-     $x$', []], ['- a\n\n\t\t$x$', []],
+			['- a\n      $x$', ['$x$']], ['- a\n\nb\n\n    $x$\n\n$y$', ['$y$']], ['>     $x$\n\n$y$', ['$y$']], ['a\n    $x$', ['$x$']],
+			['---\na: b\n---\n\n    $x$\n    $y$\n\n$z$', ['$z$']], ['$$\n\n    x\n$$', ['$$\n\n    x\n$$']], ['$a\\$b$', ['$a\\$b$']], ['$$a$$ and $b$', ['$$a$$', '$b$']],
 			['---\ntitle: $x$\n---\n$y$', ['$y$']], ['$$', []], ['$\\\\$', ['$\\\\$']],
 		];
 		for (const [text, expected] of cases) {
@@ -317,6 +330,12 @@ suite('Markmacs core', () => {
 		check('the selection', '$a\\frac{b}{c}|d$', '<left+><backspace>', '$a|d$');
 		check('selected text with a formula', 'a $x$| b', '<left+><left+><backspace>', 'a| b');
 		check('a word', 'one |two three', '<deleteWord>', 'one | three');
+		check('a structure as a word', '$a|\\frac{1}{2}b$', '<deleteWord>', '$a|b$');
+		check('no word in the formula', '$abc|$ next', '<deleteWord>', '$abc$| next');
+		check('no word in the argument', '$\\frac{a|}{b}$', '<deleteWord>', '$\\frac{a}{|b}$');
+		check('no word in the cell', '$\\begin{pmatrix}a|&b\\end{pmatrix}$', '<deleteWord>', '$\\begin{pmatrix}a&|b\\end{pmatrix}$');
+		check('no word in the empty formula', 'a $|$ b', '<deleteWord>', 'a | b');
+		check('no word in the script', '$x^{a|}+b$', '<deleteWord>', '$xa|+b$');
 	});
 
 	suite('Selection', () => {
