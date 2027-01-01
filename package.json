@@ -677,7 +677,6 @@
         "key": "shift+alt+e",
         "when": "editorTextFocus && !config.navi-parens.isMarkmacsMode"
       }
-
     ]
   },
   "scripts": {
@@ -696,7 +695,7 @@
     "@types/vscode": "^1.73.0",
     "@typescript-eslint/eslint-plugin": "^5.42.0",
     "@typescript-eslint/parser": "^5.42.0",
-    "@vscode/test-electron": "^2.2.0",
+    "@vscode/test-electron": "^4.0.0",
     "eslint": "^8.26.0",
     "glob": "^8.0.3",
     "husky": "^8.0.2",
