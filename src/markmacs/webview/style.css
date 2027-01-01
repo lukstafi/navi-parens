@@ -57,6 +57,7 @@ a { color: var(--vscode-textLink-foreground); }
 [data-mme] { outline: 1px dashed var(--vscode-descriptionForeground, gray); outline-offset: -1px; }
 /* A command being entered. */
 [data-mmp] { color: var(--vscode-textLink-foreground); }
+[data-mmp] * { font-family: KaTeX_Typewriter; font-style: normal; font-weight: normal; }
 
 .overlay { position: absolute; inset: 0; pointer-events: none; }
 .overlay > div { position: absolute; box-sizing: border-box; }

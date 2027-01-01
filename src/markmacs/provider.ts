@@ -26,11 +26,13 @@ function toOffset(text: string, position: vscode.Position): number {
 	return Math.min(text.length, start + position.character);
 }
 
-/** One Markmacs Editor. */
-class MarkmacsPanel {
+/** One Markmacs Editor. Exported for tests. */
+export class MarkmacsPanel {
 	/** What the webview displays, when all the messages arrive. */
 	private known: string;
-	private queue: Edit[] = [];
+	/** The number of texts sent to the webview. Edits of an older text have to be dropped: their offsets are wrong. */
+	private revision = 0;
+	private queue: { edit: Edit, revision: number }[] = [];
 	private isApplying = false;
 	private isReady = false;
 	private undoing = false;
@@ -50,12 +52,11 @@ class MarkmacsPanel {
 		switch (message.type) {
 			case 'ready':
 				this.isReady = true;
-				this.known = normalizedText(this.doc);
-				this.post({ type: 'text', text: this.known, moveToChange: false });
+				this.postText(normalizedText(this.doc), false);
 				this.waiting.splice(0).forEach(waiting => this.post(waiting));
 				break;
 			case 'edit':
-				this.queue.push(message.edit);
+				this.queue.push(message);
 				await this.applyEdits();
 				break;
 			case 'cursor': this.cursor = message.offset; break;
@@ -65,12 +66,20 @@ class MarkmacsPanel {
 		}
 	}
 
+	private postText(text: string, moveToChange: boolean) {
+		this.known = text;
+		this.post({ type: 'text', text, revision: ++this.revision, moveToChange });
+	}
+
 	/** Applies the edits from the webview in order. */
 	private async applyEdits() {
 		if (this.isApplying) { return; }
 		this.isApplying = true;
 		try {
-			for (let edit = this.queue.shift(); edit; edit = this.queue.shift()) {
+			for (let next = this.queue.shift(); next; next = this.queue.shift()) {
+				const { edit, revision } = next;
+				// The webview is about to receive a newer text, or already did.
+				if (revision !== this.revision) { continue; }
 				if (normalizedText(this.doc) !== this.known) {
 					// The edits were made to a different text. The document wins.
 					this.queue = [];
@@ -98,8 +107,7 @@ class MarkmacsPanel {
 		if (this.isApplying) { return; }
 		const text = normalizedText(this.doc);
 		if (text !== this.known) {
-			this.known = text;
-			this.post({ type: 'text', text, moveToChange: this.undoing && this.panel.active });
+			this.postText(text, this.undoing && this.panel.active);
 		}
 		this.undoing = false;
 	}

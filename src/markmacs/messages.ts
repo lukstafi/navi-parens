@@ -2,8 +2,8 @@
 import type { Command, Edit } from './core/editor';
 
 export type ToWebview =
-	/** The document was opened, or changed by somebody else. */
-	{ type: 'text', text: string, moveToChange: boolean } |
+	/** The document was opened, or changed by somebody else. Each such text has the next revision number. */
+	{ type: 'text', text: string, revision: number, moveToChange: boolean } |
 	{ type: 'command', command: Command, extend: boolean } |
 	/** Inserts text as if it was typed. */
 	{ type: 'type', text: string } |
@@ -11,6 +11,7 @@ export type ToWebview =
 
 export type ToExtension =
 	{ type: 'ready' } |
-	{ type: 'edit', edit: Edit } |
+	/** The edit follows the previous ones, made since the text with the given revision was received. */
+	{ type: 'edit', edit: Edit, revision: number } |
 	{ type: 'cursor', offset: number } |
 	{ type: 'openLink', href: string };

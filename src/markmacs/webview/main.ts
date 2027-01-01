@@ -16,12 +16,14 @@ const completionList = document.getElementById('completions') as HTMLElement;
 /** The column where vertical movement tries to stay. */
 let goal: number | null = null;
 let isReady = false;
+/** Of the last text received. */
+let revision = 0;
 
 const editor: MarkmacsEditor = new MarkmacsEditor('', {
 	isRenderable,
 	horizontal: stop => view.horizontal(stop),
 	vertical: up => view.vertical(up, goal ?? view.cursorBox()?.left ?? 0),
-}, edit => vscode.postMessage({ type: 'edit', edit }));
+}, edit => vscode.postMessage({ type: 'edit', edit, revision }));
 const view = new DocumentView(container, editor);
 
 /** Displays the current state. */
@@ -213,6 +215,7 @@ container.addEventListener('load', () => view.renderOverlay(), true);
 window.addEventListener('message', ({ data }: MessageEvent<ToWebview>) => {
 	switch (data.type) {
 		case 'text':
+			revision = data.revision;
 			editor.setText(data.text, data.moveToChange);
 			isReady = true;
 			goal = null;

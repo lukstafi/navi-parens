@@ -33,7 +33,8 @@ export function decorate(text: string, root: Row, pending?: Pending): string {
 
 	function pendingSource(): string {
 		const name = (pending?.text || '').replace(/[^a-zA-Z*]/g, '');
-		return `\\htmlData{mmp=1}{\\texttt{\\textbackslash ${name}}}`;
+		// KaTeX has the roman font in all the styles that a text around can have, unlike the typewriter one. See `style.css`.
+		return `\\htmlData{mmp=1}{\\textrm{\\textbackslash ${name}}}`;
 	}
 
 	function nodeSource(node: Node): string {
@@ -62,11 +63,11 @@ export function decorate(text: string, root: Row, pending?: Pending): string {
 		for (let index = first; index <= children.length;) {
 			let base = '';
 			let id = null;
-			if (isPendingIn(row) && pending?.index === index) { base = pendingSource(); }
-			if (index === children.length) {
-				result += base;
-				break;
+			if (isPendingIn(row) && pending?.index === index) {
+				// Scripts after the command are attached to it. Other nodes are separate.
+				if (isScriptLike(children[index])) { base = pendingSource(); } else { result += pendingSource(); }
 			}
+			if (index === children.length) { break; }
 			const node = children[index];
 			if (!base && !isScriptLike(node)) {
 				base = nodeSource(node);

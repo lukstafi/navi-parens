@@ -4,7 +4,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import type { MarkmacsEditors } from '../../markmacs/provider';
+import type { ToWebview } from '../../markmacs/messages';
+import { MarkmacsEditors, MarkmacsPanel } from '../../markmacs/provider';
 
 async function waitFor(condition: () => boolean, describe: () => string) {
 	for (let i = 0; i < 400; ++i) {
@@ -66,6 +67,14 @@ suite('Markmacs Editor', () => {
 		await expectCursor('Let $x^{2}+\\alpha$| be');
 	});
 
+	test('Markmacs: a command before other symbols', async () => {
+		const doc = await open('before', '$|ab^2$');
+		await run('type', '\\');
+		await run('type', 'alpha');
+		await run('type', ' ');
+		await expectText(doc, '$\\alpha ab^2$');
+	});
+
 	test('Markmacs: structures and their keys', async () => {
 		const doc = await open('structures', '$a|$');
 		await run('fraction');
@@ -98,6 +107,38 @@ suite('Markmacs Editor', () => {
 		await expectCursor('new\n\na $x|$ b');
 		await run('type', 'y');
 		await expectText(doc, 'new\n\na $xy$ b');
+	});
+
+	test('Markmacs: edits of an outdated text are dropped', async () => {
+		const doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: 'abc' });
+		const posted: ToWebview[] = [];
+		const webview = { postMessage: (message: ToWebview) => { posted.push(message); return Promise.resolve(true); } };
+		const panel = new MarkmacsPanel(doc, { active: true, webview } as unknown as vscode.WebviewPanel);
+		const subscription = vscode.workspace.onDidChangeTextDocument(event => {
+			if (event.document === doc && event.contentChanges.length > 0) { panel.documentChanged(event.reason); }
+		});
+		const revision = () => {
+			const last = posted[posted.length - 1];
+			assert.ok(last.type === 'text');
+			return last.revision;
+		};
+		try {
+			await panel.receive({ type: 'ready' });
+			const outdated = revision();
+			const change = new vscode.WorkspaceEdit();
+			change.insert(doc.uri, new vscode.Position(0, 0), 'Z');
+			await vscode.workspace.applyEdit(change);
+			await waitFor(() => posted.length === 2, () => 'the change was not sent');
+			// Sent by the webview before it received the change.
+			await panel.receive({ type: 'edit', edit: { from: 1, to: 1, insert: 'x' }, revision: outdated });
+			assert.strictEqual(doc.getText(), 'Zabc');
+			await panel.receive({ type: 'edit', edit: { from: 1, to: 1, insert: 'x' }, revision: revision() });
+			await panel.receive({ type: 'edit', edit: { from: 2, to: 2, insert: 'y' }, revision: revision() });
+			assert.strictEqual(doc.getText(), 'Zxyabc');
+			assert.strictEqual(posted.length, 2);
+		} finally {
+			subscription.dispose();
+		}
 	});
 
 	test('Markmacs: fast typing', async () => {

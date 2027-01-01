@@ -74,6 +74,14 @@ suite('Markmacs core', () => {
 					assert.deepStrictEqual(size(typeset(source, root, true)), size(typeset(source, plain, true)));
 				}
 			});
+			test(`displays a command being entered at each position: ${source}`, () => {
+				const { root } = parseMath(source);
+				for (const { row, index, offset } of computeStops(root)) {
+					const markup = typeset(source, root, true, { row, index, text: 'al' }).toMarkup();
+					// Commands are not entered in texts.
+					assert.strictEqual(markup.split('data-mmp=').length - 1, row.opaque ? 0 : 1, `at ${offset}: ${markup}`);
+				}
+			});
 			test(`positions can be told apart: ${source}`, () => {
 				const stops = computeStops(parseMath(source).root);
 				stops.forEach((stop, index) => {
@@ -87,6 +95,19 @@ suite('Markmacs core', () => {
 				assert.ok(parseMath(source).malformed || !isRenderable(source, parseMath(source).root));
 			});
 		}
+		test('displays a command being entered in all the styles of text', () => {
+			// KaTeX does not have all the fonts in all the styles.
+			const styles = ['text', 'textrm', 'textbf', 'textit', 'textsf', 'texttt', 'mathit', 'mathbf', 'mathsf', 'mathtt', 'boldsymbol'];
+			const sources = styles.flatMap(outer => [`\\${outer}{c}`, ...styles.map(inner => `\\${outer}{\\${inner}{c}}`)])
+				.filter(source => !parseMath(source).malformed && isRenderable(source, parseMath(source).root));
+			assert.ok(sources.length > 50);
+			for (const source of sources) {
+				const { root } = parseMath(source);
+				for (const { row, index } of computeStops(root)) {
+					assert.doesNotThrow(() => typeset(source, root, true, { row, index, text: 'al' }), source);
+				}
+			}
+		});
 		test('does not trust the tags coming from the document', () => {
 			const source = '\\href{javascript:alert(1)}{x}';
 			try {
@@ -373,6 +394,10 @@ suite('Markmacs core', () => {
 				const where = `${log.join('')}\n${text}\n${show(editor)}`;
 				const raw = editor.doc.formulas.some(formula => formula.raw);
 				assert.ok(!raw, `not well-formed after ${where}`);
+				const { formula, stop } = editor;
+				if (formula && stop && step % 5 === 0) {
+					typeset(editor.text, formula.root, formula.display, { row: stop.row, index: stop.index, text: 'al' });
+				}
 				assert.ok(editor.text.startsWith('before 1 ') && editor.text.endsWith(' after 2'), where);
 			}
 		}
