@@ -153,12 +153,43 @@ suite('Markmacs core', () => {
 			['    $x$', []], ['- a\n\n    $x$', ['$x$']], ['- a\n\n      $x$\n\n  $y$', ['$y$']], ['1. a\n\n       $x$', []],
 			['- a\n  - b\n\n      $x$', ['$x$']], ['- a\n  - b\n\n        $x$', []], ['-     $x$', []], ['- a\n\n\t\t$x$', []],
 			['- a\n      $x$', ['$x$']], ['- a\n\nb\n\n    $x$\n\n$y$', ['$y$']], ['>     $x$\n\n$y$', ['$y$']], ['a\n    $x$', ['$x$']],
-			['---\na: b\n---\n\n    $x$\n    $y$\n\n$z$', ['$z$']], ['$$\n\n    x\n$$', ['$$\n\n    x\n$$']], ['$a\\$b$', ['$a\\$b$']], ['$$a$$ and $b$', ['$$a$$', '$b$']],
+			['---\na: b\n---\n\n    $x$\n    $y$\n\n$z$', ['$z$']], ['$$\n\n    x\n$$', ['$$\n\n    x\n$$']],
+			['- ~~~\n  $x$\n  ~~~\n\n$y$', ['$y$']], ['1. ```\n   $x$\n   ```\n$y$', ['$y$']], ['> - ```\n>   $x$\n>   ```\n\n$y$', ['$y$']],
+			['- ```math\n  x\n  ```\n\n$y$', ['```math\n  x\n  ```', '$y$']], ['> ```math\n> x\n> ```\n\n$y$', ['$y$']],
+			['```\n~~~\n$x$\n```\n$y$', ['$y$']], ['```math\n```\n$y$', ['$y$']], ['```math\nx', []],
+			['$$\na\n- b\n$$\n\n    $x$\n\n$y$', ['$$\na\n- b\n$$', '$y$']],
+			['$$\na\n~~~b\n$$\n\n```\n$x$\n```\n$y$', ['$$\na\n~~~b\n$$', '$y$']], ['$a\\$b$', ['$a\\$b$']], ['$$a$$ and $b$', ['$$a$$', '$b$']],
 			['---\ntitle: $x$\n---\n$y$', ['$y$']], ['$$', []], ['$\\\\$', ['$\\\\$']],
 		];
 		for (const [text, expected] of cases) {
 			test(JSON.stringify(text), () => assert.deepStrictEqual(find(text), expected));
 		}
+	});
+
+	suite('Dollar signs in code', () => {
+		for (const text of ['    a |', '    a\n    |', '    a\n\n    |', '- a\n\n      |', '`a|`', '```\na|\n```', '```\na|', '```\n|', '---\na: |\n---\nb']) {
+			check('literal', text, '$', text.replace('|', '$|'));
+		}
+		for (const text of ['`a`|', '|`a`', '---\na: b\n---\n|', '- a\n\n  |', '```\na\n```\n|']) {
+			check('a formula', text, '$', text.replace('|', '$|$'));
+		}
+	});
+
+	suite('Pasting into formulas', () => {
+		const pasted = (before: string, text: string, after: string) => test(`${before} ${text}`, () => {
+			const editor = open(before);
+			editor.paste(text);
+			assert.strictEqual(show(editor), after);
+		});
+		pasted('$a|$', '\\text{cost \\$5}', '$a\\text{cost \\$5}|$');
+		pasted('$a|$', 'x\\$', '$ax\\$|$');
+		pasted('$a|$', '$x\\$$', '$ax\\$|$');
+		pasted('$a|$', '$$x$$', '$ax|$');
+		pasted('$a|$', 'b $x$ c', '$ab x c|$');
+		pasted('$\\text{a|}$', 'cost \\$5', '$\\text{acost \\$5|}$');
+		pasted('$\\text{a|}$', 'cost $5', '$\\text{acost \\$5|}$');
+		pasted('$\\text{a|}$', '50% of {x}', '$\\text{a50\\% of \\{x\\}|}$');
+		pasted('$\\text{a|}$', '\\textbf{b} \\%', '$\\text{a\\textbf{b} \\%|}$');
 	});
 
 	test('formulas around the one being edited remain formulas', () => {

@@ -1,7 +1,7 @@
 /** The state of the editor and the editing commands, independent of how the document is displayed. */
 import { ancestors, Cursor, findStop, gapOffset, moveVertically, Stop, stopsInRow, toCursor } from './cursor';
-import { blockAt, Formula, formulaAt, FormulaSpan, MarkdownDocument, parseDocument } from './document';
-import { isScriptLike, Node, Row } from './mathParser';
+import { blockAt, Formula, formulaAt, FormulaSpan, MarkdownDocument, parseDocument, scan } from './document';
+import { isScriptLike, Node, parseMath, Row } from './mathParser';
 import {
 	commandArguments, complete, completions, environments, keySequences, keySymbols, nextEnvironment, nextStructure, nextSymbol
 } from './symbols';
@@ -314,12 +314,17 @@ export class MarkmacsEditor {
 
 	private typeInText(character: string) {
 		const { offset } = this.cursor;
-		const isCode = this.doc.code.some(span => span.start < offset && offset < span.end);
-		if (character === '$' && !isCode && this.text[offset - 1] !== '\\') {
+		if (character === '$' && !this.wouldBeCode(offset) && this.text[offset - 1] !== '\\') {
 			this.insertFormula('$');
 		} else {
 			this.insert(character);
 		}
+	}
+
+	/** Whether `$` would be a part of code. This cannot be told from the code before typing, for example in the line after it. */
+	private wouldBeCode(offset: number): boolean {
+		const text = this.text.substring(0, offset) + '$' + this.text.substring(offset);
+		return scan(text).code.some(span => span.start <= offset && offset < span.end);
 	}
 
 	private typeDollarInFormula(stop: Stop) {
@@ -518,15 +523,26 @@ export class MarkmacsEditor {
 		}
 	}
 
+	/** Whether it is LaTeX, for example copied from another text in a formula. */
+	private isSourceOfText(source: string): boolean {
+		const text = `\\text{${source}}`;
+		const { root, malformed } = parseMath(text);
+		return source.includes('\\') && !malformed && !!this.display.isRenderable?.(text, root, false);
+	}
+
 	/** Inserts text from the clipboard. */
 	paste(text: string) {
 		const { stop, selection } = this;
 		let source = text.replace(/\r\n?/g, '\n');
 		if (stop && !(selection && !selection.row)) {
-			source = source.trim().replace(/^\$\$?([^$]*)\$?\$$/, '$1').trim();
-			if (stop.row.mode === 'text') { source = source.replace(/([{}%&#_$])/g, '\\$1'); }
+			source = source.trim().replace(/^(\$\$?)((?:\\[^]|[^$\\])*)\1$/, '$2').trim();
+			if (stop.row.mode !== 'text') {
+				source = source.replace(/\\[^]|\$/g, match => match === '$' ? '' : match);
+			} else if (!this.isSourceOfText(source)) {
+				source = source.replace(/\\[^]|[{}%&#_$]/g, match => match.length > 1 ? match : '\\' + match);
+			}
 			// Blank lines end a formula.
-			source = source.replace(/\n\s*\n/g, '\n').split('$').join(stop.row.mode === 'text' ? '$' : '');
+			source = source.replace(/\n\s*\n/g, '\n');
 		}
 		if (source) {
 			this.allowMalformed = true;

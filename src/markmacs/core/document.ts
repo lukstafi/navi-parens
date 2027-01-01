@@ -43,8 +43,6 @@ export interface MarkdownDocument {
 
 const markdown = new MarkdownIt({ html: false, linkify: false });
 
-const fenceStart = /^[ \t>]*(`{3,}|~{3,})[ \t]*([^\n`]*)$/;
-
 function lineEnd(text: string, at: number): number {
 	const end = text.indexOf('\n', at);
 	return end < 0 ? text.length : end;
@@ -56,24 +54,58 @@ function isEscaped(text: string, at: number): boolean {
 	return backslashes % 2 === 1;
 }
 
-/** The ends of the blocks of indented code, by their starts. What is indented code depends on the lists and quotations
- * around it, so this is left to `markdown-it`. Only the blocks are parsed, which is fast. */
-function findIndentedCode(text: string, from: number): Map<number, number> {
-	const result = new Map<number, number>();
+/** A block of code, from the start of its first line. */
+interface CodeBlock {
+	end: number;
+	/** Set for blocks which are formulas. */
+	formula: FormulaSpan | null;
+}
+
+/** Hides the formulas, keeping the number of lines, and without leaving blank lines. */
+function maskFormulas(text: string, formulas: FormulaSpan[]): string {
+	let masked = '';
+	let at = 0;
+	for (const formula of formulas) {
+		masked += text.substring(at, formula.start) +
+			text.substring(formula.start, formula.end).replace(/[^\n]/g, 'x').replace(/\n(?=\n)/g, '\nx');
+		at = formula.end;
+	}
+	return masked + text.substring(at);
+}
+
+/** The blocks of code by their starts. What is a block of code depends on the lists and quotations around it, so this is left
+ * to `markdown-it`. Only the blocks are parsed, which is fast. The `masked` text has the same lines up to the formulas. */
+function findCodeBlocks(text: string, masked: string, from: number): Map<number, CodeBlock> {
+	const result = new Map<number, CodeBlock>();
 	const tokens: ReturnType<typeof markdown.parse> = [];
-	markdown.block.parse(text.substring(from), markdown, {}, tokens);
+	markdown.block.parse(masked.substring(from), markdown, {}, tokens);
 	let line = 0;
-	let start = from;
-	for (const { type, map } of tokens) {
-		if (type !== 'code_block' || !map) { continue; }
-		for (; line < map[0]; ++line) { start = lineEnd(text, start) + 1; }
-		const codeStart = start;
-		let end = start;
+	let next = from;
+	for (const { type, map, markup, info, content } of tokens) {
+		if ((type !== 'code_block' && type !== 'fence') || !map) { continue; }
+		for (; line < map[0]; ++line) { next = lineEnd(text, next) + 1; }
+		const start = next;
+		let lastLine = start;
 		for (; line < map[1]; ++line) {
-			end = lineEnd(text, start);
-			start = end + 1;
+			lastLine = next;
+			next = lineEnd(text, next) + 1;
 		}
-		result.set(codeStart, end);
+		const end = Math.min(next - 1, text.length);
+		let formula: FormulaSpan | null = null;
+		const isClosed = new RegExp(`^[ \\t>]*${markup[0]}{${markup.length},}[ \\t]*$`).test(text.substring(lastLine, end));
+		if (type === 'fence' && info.trim() === 'math' && isClosed && map[1] - map[0] > 2) {
+			const open = text.indexOf(markup, start);
+			const inner = lineEnd(text, start) + 1;
+			const withoutIndent = (lines: string) => lines.replace(/^[ \t]+/gm, '').trim();
+			// In a quotation, the lines of the formula would include the quotation marks.
+			if (withoutIndent(text.substring(inner, lastLine)) === withoutIndent(content)) {
+				formula = {
+					start: open, end, display: true,
+					open: text.substring(open, inner), close: text.substring(lastLine - 1, end)
+				};
+			}
+		}
+		result.set(start, { end, formula });
 	}
 	return result;
 }
@@ -81,6 +113,14 @@ function findIndentedCode(text: string, from: number): Map<number, number> {
 /** Finds the formulas. The `hint` is the formula with the cursor: while being edited, it does not need to follow
  * the rules for what is a formula. */
 export function scan(text: string, hint?: FormulaSpan | null): { formulas: FormulaSpan[], code: Span[] } {
+	const result = scanAround(text, text, hint);
+	// Lines of formulas can look like lists, code etc.
+	const confusing = result.formulas.filter(({ start, end, open }) =>
+		open.startsWith('$') && /\n[ \t]*([-+*>#`~\n]|\d+[.)])/.test(text.substring(start, end)));
+	return confusing.length > 0 ? scanAround(text, maskFormulas(text, confusing), hint) : result;
+}
+
+function scanAround(text: string, masked: string, hint?: FormulaSpan | null): { formulas: FormulaSpan[], code: Span[] } {
 	const formulas: FormulaSpan[] = [];
 	const code: Span[] = [];
 	const hintValid = hint && hint.end - hint.start >= hint.open.length + hint.close.length &&
@@ -92,39 +132,14 @@ export function scan(text: string, hint?: FormulaSpan | null): { formulas: Formu
 		code.push({ start: 0, end: frontMatter[0].length });
 		at = frontMatter[0].length;
 	}
-	const indentedCode = findIndentedCode(text, at);
+	const codeBlocks = findCodeBlocks(text, masked, at);
 
 	while (at < text.length) {
-		const atLineStart = at === 0 || text[at - 1] === '\n';
-		if (atLineStart) {
-			const end = lineEnd(text, at);
-			const line = text.substring(at, end);
-			const fence = fenceStart.exec(line);
-			if (fence) {
-				const closing = new RegExp(`^[ \\t>]*${fence[1][0]}{${fence[1].length},}[ \\t]*$`);
-				let closeStart = end + 1;
-				while (closeStart < text.length && !closing.test(text.substring(closeStart, lineEnd(text, closeStart)))) {
-					closeStart = lineEnd(text, closeStart) + 1;
-				}
-				const closed = closeStart < text.length;
-				const fenceEnd = closed ? lineEnd(text, closeStart) : text.length;
-				if (fence[2].trim() === 'math' && closed && closeStart > end + 1) {
-					formulas.push({
-						start: at, end: fenceEnd, display: true,
-						open: text.substring(at, end + 1), close: text.substring(closeStart - 1, fenceEnd)
-					});
-				} else {
-					code.push({ start: at, end: fenceEnd });
-				}
-				at = fenceEnd;
-				continue;
-			}
-			const codeEnd = indentedCode.get(at);
-			if (codeEnd !== undefined) {
-				code.push({ start: at, end: codeEnd });
-				at = codeEnd;
-				continue;
-			}
+		const block = codeBlocks.get(at);
+		if (block) {
+			if (block.formula) { formulas.push(block.formula); } else { code.push({ start: at, end: block.end }); }
+			at = block.end;
+			if (at >= text.length) { break; }
 		}
 		if (hintValid && hint && at === hint.start) {
 			formulas.push(hint);
@@ -202,15 +217,7 @@ const tokenKinds: Record<string, BlockKind> = {
 };
 
 function findBlocks(text: string, formulas: Formula[], code: Span[], env: Record<string, unknown>): Block[] {
-	// Hide the formulas, keeping the number of lines, and without leaving blank lines.
-	let masked = '';
-	let at = 0;
-	for (const formula of formulas) {
-		masked += text.substring(at, formula.start) +
-			text.substring(formula.start, formula.end).replace(/[^\n]/g, 'x').replace(/\n(?=\n)/g, '\nx');
-		at = formula.end;
-	}
-	masked += text.substring(at);
+	const masked = maskFormulas(text, formulas);
 
 	const starts = [0];
 	for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) { starts.push(i + 1); }
