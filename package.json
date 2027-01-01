@@ -204,6 +204,192 @@
         "command": "navi-parens.selectEndScopeOrArg",
         "title": "Like `goEndScopeOrArg`, but extend the selection",
         "shortTitle": "Select End Scope Or Arg"
+      },
+      {
+        "command": "navi-parens.toggleMarkmacsEditor",
+        "title": "Toggle Markmacs Editor: Switch between the source and the typeset document",
+        "shortTitle": "Toggle Markmacs Editor",
+        "icon": "$(symbol-operator)"
+      },
+      {
+        "command": "navi-parens.markmacs.left",
+        "title": "Go Left",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectLeft",
+        "title": "Select Left",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.right",
+        "title": "Go Right",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectRight",
+        "title": "Select Right",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.up",
+        "title": "Go Up",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectUp",
+        "title": "Select Up",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.down",
+        "title": "Go Down",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectDown",
+        "title": "Select Down",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.wordLeft",
+        "title": "Go To Previous Word Or Symbol",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectWordLeft",
+        "title": "Select To Previous Word Or Symbol",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.wordRight",
+        "title": "Go To Next Word Or Symbol",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectWordRight",
+        "title": "Select To Next Word Or Symbol",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.previousScope",
+        "title": "Go Before The Previous Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectPreviousScope",
+        "title": "Select Before The Previous Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.nextScope",
+        "title": "Go Past The Next Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectNextScope",
+        "title": "Select Past The Next Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.outBefore",
+        "title": "Go Out Before The Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectOutBefore",
+        "title": "Select Out Before The Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.outAfter",
+        "title": "Go Out After The Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectOutAfter",
+        "title": "Select Out After The Structure",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.begin",
+        "title": "Go To The Beginning Of The Argument",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectBegin",
+        "title": "Select To The Beginning Of The Argument",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.end",
+        "title": "Go To The End Of The Argument",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectEnd",
+        "title": "Select To The End Of The Argument",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.delete",
+        "title": "Delete Right",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.deleteWord",
+        "title": "Delete Word Or Structure Right",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.fraction",
+        "title": "Insert Fraction",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.root",
+        "title": "Insert Square Root",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.inlineFormula",
+        "title": "Insert Inline Formula",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.displayFormula",
+        "title": "Insert Display Formula",
+        "category": "Markmacs",
+        "enablement": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
       }
     ],
     "configuration": {
@@ -212,7 +398,7 @@
         "navi-parens.rebind": {
           "markdownDescription": "How to deal with the `shift+alt+i` binding conflict. If `true`, the built-in command becomes `shift+alt+p`. If `false`, we add navigation to `ctrl+alt+o` instead of `alt+i`",
           "type": "boolean",
-          "default": "true",
+          "default": true,
           "scope": "application"
         },
         "navi-parens.blockScopeMode": {
@@ -240,7 +426,7 @@
         "navi-parens.isMarkmacsMode": {
           "markdownDescription": "Markmacs Mode enabled/disabled: whether to track cursor position",
           "type": "boolean",
-          "default": "false",
+          "default": false,
           "scope": "language-overridable"
         },
         "navi-parens.separatorsNoMM": {
@@ -359,7 +545,7 @@
         "navi-parens.oneLinerMin": {
           "markdownDescription": "The minimal offset to traverse for the commands `goUpOneLiner`, `goDownOneLiner`",
           "type": "number",
-          "default": "30",
+          "default": 30,
           "scope": "language-overridable"
         }
       }
@@ -676,29 +862,229 @@
         "command": "cursorEndSelect",
         "key": "shift+alt+e",
         "when": "editorTextFocus && !config.navi-parens.isMarkmacsMode"
+      },
+      {
+        "command": "navi-parens.toggleMarkmacsEditor",
+        "key": "shift+ctrl+alt+n",
+        "when": "editorLangId == markdown || activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.left",
+        "key": "alt+j",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectLeft",
+        "key": "shift+alt+j",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.right",
+        "key": "alt+l",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectRight",
+        "key": "shift+alt+l",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.up",
+        "key": "alt+i",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectUp",
+        "key": "shift+alt+i",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.down",
+        "key": "alt+k",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectDown",
+        "key": "shift+alt+k",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.wordLeft",
+        "key": "alt+h",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectWordLeft",
+        "key": "shift+alt+h",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.wordRight",
+        "key": "alt+;",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectWordRight",
+        "key": "shift+alt+;",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.previousScope",
+        "key": "ctrl+alt+j",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectPreviousScope",
+        "key": "shift+ctrl+alt+j",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.nextScope",
+        "key": "ctrl+alt+l",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectNextScope",
+        "key": "shift+ctrl+alt+l",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.outBefore",
+        "key": "ctrl+alt+i",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectOutBefore",
+        "key": "shift+ctrl+alt+i",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.outAfter",
+        "key": "ctrl+alt+k",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectOutAfter",
+        "key": "shift+ctrl+alt+k",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.begin",
+        "key": "alt+a",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectBegin",
+        "key": "shift+alt+a",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.end",
+        "key": "alt+e",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectEnd",
+        "key": "shift+alt+e",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.delete",
+        "key": "alt+d",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.deleteWord",
+        "key": "ctrl+alt+d",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.fraction",
+        "key": "alt+f",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.root",
+        "key": "alt+s",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.displayFormula",
+        "key": "ctrl+alt+f",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.begin",
+        "key": "ctrl+alt+a",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectBegin",
+        "key": "shift+ctrl+alt+a",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.end",
+        "key": "ctrl+alt+e",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
+      },
+      {
+        "command": "navi-parens.markmacs.selectEnd",
+        "key": "shift+ctrl+alt+e",
+        "when": "activeCustomEditorId == 'navi-parens.markmacsEditor'"
       }
-    ]
+    ],
+    "customEditors": [
+      {
+        "viewType": "navi-parens.markmacsEditor",
+        "displayName": "Markmacs Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "navi-parens.toggleMarkmacsEditor",
+          "when": "editorLangId == markdown || activeCustomEditorId == 'navi-parens.markmacsEditor'",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./",
+    "compile": "tsc -p ./ && tsc -p src/markmacs/webview && node scripts/build-webview.js",
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src --ext ts",
     "test": "node ./out/test/runTest.js",
-    "prepare": "husky install"
+    "test:core": "npm run compile && mocha --ui tdd out/test/suite/markmacs.test.js",
+    "prepare": "husky install",
+    "watch:webview": "node scripts/build-webview.js --watch"
   },
   "devDependencies": {
     "@types/glob": "^8.0.0",
+    "@types/markdown-it": "^14.2.0",
     "@types/mocha": "^10.0.0",
     "@types/node": "^16.18.60",
     "@types/vscode": "^1.73.0",
     "@typescript-eslint/eslint-plugin": "^5.42.0",
     "@typescript-eslint/parser": "^5.42.0",
     "@vscode/test-electron": "^4.0.0",
+    "esbuild": "^0.28.2",
     "eslint": "^8.26.0",
     "glob": "^8.0.3",
     "husky": "^8.0.2",
+    "katex": "^0.19.8",
+    "markdown-it": "^15.3.0",
     "mocha": "^10.1.0",
     "typescript": "^4.8.4"
   }

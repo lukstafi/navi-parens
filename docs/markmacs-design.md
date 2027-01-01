@@ -28,7 +28,7 @@ The consequence is that files are never reformatted: an editing command computes
 
 ### One offset, several cursor positions
 
-In `x^2`, the offset 3 is both "in the exponent, after 2" and "after the exponent". Braced arguments do not have this problem, and the editor always inserts braces, but existing documents do have unbraced arguments. Therefore a cursor is an offset plus an optional nesting depth, which tells such positions apart. When typing into an unbraced argument, the edit adds the braces.
+In `x^2`, the offset 3 is both "in the exponent, after 2" and "after the exponent". Braced arguments do not have this problem, and the editor always inserts braces, but existing documents do have unbraced arguments. Therefore a cursor is an offset plus an optional ordinal, which tells apart the positions with the same offset. When typing into an unbraced argument, the edit adds the braces.
 
 ## Parsing math
 
@@ -80,8 +80,8 @@ The webview applies its edits at once and sends them to the extension, which app
 | Directory | Contents | Depends on |
 |---|---|---|
 | `src/extension.ts` | Navigation in code, activation | VS Code |
-| `src/markmacs/core/` | Parsing, cursor movement, editing commands, symbol tables | nothing |
-| `src/markmacs/webview/` | Rendering, measuring, input | the DOM, KaTeX, markdown-it |
+| `src/markmacs/core/` | Parsing, cursor movement, editing commands, symbol tables, tagging | KaTeX, markdown-it |
+| `src/markmacs/webview/` | Displaying, measuring, input | the DOM |
 | `src/markmacs/provider.ts` | The custom editor, synchronization | VS Code |
 
 Keeping the core free of VS Code and the DOM means that most behavior is covered by tests that run in milliseconds. In these tests `|` stands for the cursor, e.g. `\frac{a|}{b}`.

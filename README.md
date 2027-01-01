@@ -122,11 +122,41 @@ Navigation with `Raw` bracket mode.
 
 ## The big goal for v2.0: the Markmacs Editor
 
-> **Status:** under development, not part of a release yet. What is available today as _Markmacs Mode_ (`ctrl+alt+n`) is LaTeX-aware cursor navigation in the regular text editor.
+> **Status:** the first step of the roadmap is implemented, and is not part of a release yet; see [how to use it](#using-the-markmacs-editor). It is separate from _Markmacs Mode_ (`ctrl+alt+n`), which is LaTeX-aware cursor navigation in the regular text editor.
 
 The _Markmacs Editor_ aims to be a clone of TeXmacs at the level of user experience: you edit the typeset document directly, and the structure of the formulas is what you navigate and manipulate. The documents remain ordinary Markdown files with LaTeX math.
 
 An earlier version of this plan was to highlight the cursor position inside of a preview pane, while the editing would happen in the source pane. The new plan is more ambitious: the typeset view is itself the editor. You click in it, type in it, and it has its own cursor.
+
+### Using the Markmacs Editor
+
+Open a Markdown file and press `shift+ctrl+alt+n`, or the button in the title of the editor. The same switches back to the source, keeping the position.
+
+Typing in a formula:
+
+| Keys | Result |
+|---|---|
+| `$` | Starts a formula, or leaves the current one. `$$` starts a display formula. |
+| `^`, `_` | Superscript, subscript. Leave them with `→`, or `ctrl+alt+k`. |
+| `\`_name_ | Enters a command. `Tab` and the arrows select a completion; `Enter`, `Space` or a symbol finish. `Esc` cancels. |
+| `Tab`, `shift+Tab` | Cycles through the variants of the symbol or the structure to the left of the cursor. If it has none, goes to the next empty argument. |
+| `alt+f`, `alt+s` | Fraction, square root; of the selection, if any. |
+| `ctrl+alt+f` | Display formula. |
+| `->` `=>` `<=` `<=>` `>=` `/=` `:=` `...` | $\to$ $\Rightarrow$ $\leq$ $\Leftrightarrow$ $\geq$ $\neq$ $\coloneqq$ $\ldots$ |
+| `Space` | A thin space. `Tab` makes it wider. |
+| `&` | In a matrix: the next cell. Otherwise $\wedge$. |
+| `Backspace` | After a structure: goes inside. At the beginning of an argument: removes the structure, if it is empty or has only one argument. |
+
+Moving around: the arrow keys, and the same key bindings as for code. With `shift`, they extend the selection.
+
+| Keys | In a formula | In the text |
+|---|---|---|
+| `alt+j`, `alt+l` | Previous, next position | Character |
+| `alt+i`, `alt+k` | Up, down: between the numerator and the denominator, rows, scripts, lines | Line |
+| `alt+h`, `alt+;` | Previous, next symbol in the same argument | Word |
+| `alt+a`, `alt+e` | Beginning, end of the argument | Beginning, end of the line |
+| `ctrl+alt+j`, `ctrl+alt+l` | Past the previous, next structure | Past the previous, next formula |
+| `ctrl+alt+i`, `ctrl+alt+k` | Outside of the structure: before, after | Beginning, end of the paragraph |
 
 ### Principles
 

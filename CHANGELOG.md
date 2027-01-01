@@ -1,5 +1,16 @@
 # Change Log
 
+## [Unreleased]
+
+### Added
+
+- Markmacs Editor: a WYSIWYG editor for Markdown with LaTeX math, in the spirit of TeXmacs. Toggle with `shift+ctrl+alt+n`. This is the first step: structured editing of formulas, with the text around them edited as source. See the README for the key bindings.
+
+### Fixed
+
+- Markmacs Mode is now disabled by default, as documented. The default was the text `"false"`, which counts as true.
+- Tests run with current versions of VS Code, and in parallel.
+
 ## [1.3.2] -- 2023-12-25
 
 ### Fixed

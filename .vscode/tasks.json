@@ -4,16 +4,39 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
+			"label": "watch",
+			"dependsOn": ["watch extension", "watch webview"],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		},
+		{
+			"label": "watch extension",
 			"type": "npm",
 			"script": "watch",
 			"problemMatcher": "$tsc-watch",
 			"isBackground": true,
 			"presentation": {
 				"reveal": "never"
+			}
+		},
+		{
+			"label": "watch webview",
+			"type": "npm",
+			"script": "watch:webview",
+			"problemMatcher": {
+				"owner": "esbuild",
+				"pattern": { "regexp": "^✘ \\[ERROR\\] (.*)$", "message": 1, "file": 1 },
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^\\[watch\\] build started",
+					"endsPattern": "^\\[watch\\] build finished"
+				}
 			},
-			"group": {
-				"kind": "build",
-				"isDefault": true
+			"isBackground": true,
+			"presentation": {
+				"reveal": "never"
 			}
 		}
 	]

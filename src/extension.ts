@@ -1,6 +1,7 @@
 import { assert } from 'console';
 // import { off } from 'process';
 import * as vscode from 'vscode';
+import { registerMarkmacsEditor } from './markmacs/provider';
 
 interface DocumentNavigationState {
 	/** Whether current state has potentially been invalidated, due to a document change. */
@@ -1198,6 +1199,8 @@ export function activate(context: vscode.ExtensionContext) {
 		blockMode = configuration.get<string>('navi-parens.blockScopeMode');
 		updateStatusBarItem(configuration.get<boolean>('navi-parens.isMarkmacsMode'));
 	}
+
+	return { markmacsEditors: registerMarkmacsEditor(context) };
 }
 
 export function deactivate() { }
